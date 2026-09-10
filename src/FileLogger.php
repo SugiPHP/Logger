@@ -151,8 +151,10 @@ class FileLogger extends AbstractLogger implements LoggerInterface
      */
     public function setFileName($filename = ''): void
     {
-        if ($this->file) {
-            fclose($this->file);
+        if ($this->file !== null) {
+            if ($this->file !== false) {
+                fclose($this->file);
+            }
             $this->file = null;
         }
 

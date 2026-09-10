@@ -250,7 +250,7 @@ trait AbstractLoggerTrait
         $re = '/{([a-zA-Z0-9_\.]+)}/';
         $callback = function (array $matches) use ($context, &$unprocessedContext): string {
             $key = isset($matches[1]) && is_string($matches[1]) ? $matches[1] : '';
-            if (isset($context[$key]) === false) {
+            if (array_key_exists($key, $context) === false) {
                 return isset($matches[0]) && is_string($matches[0]) ? $matches[0] : '';
             }
             unset($unprocessedContext[$key]);
@@ -308,23 +308,13 @@ trait AbstractLoggerTrait
 
         $date = new DateTimeImmutable();
         $msg = $this->logFormat;
-        $msg = str_replace(
-            [
-                '{datetime}',
-                '{level}',
-                '{LEVEL}',
-                '{message}',
-                '{context}'
-            ],
-            [
-                $date->format($this->dateFormat),
-                $level,
-                strtoupper($level),
-                (string) $message,
-                ($context) ? (json_encode($context) ?: '') : '',
-            ],
-            $msg
-        );
+        $msg = strtr($msg, [
+            '{datetime}' => $date->format($this->dateFormat),
+            '{level}' => $level,
+            '{LEVEL}' => strtoupper($level),
+            '{message}' => (string) $message,
+            '{context}' => ($context) ? (json_encode($context) ?: '') : '',
+        ]);
 
         return $msg;
     }

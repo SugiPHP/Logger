@@ -2,7 +2,7 @@
 
 **Version 3.0**
 
-PSR-3 logging utilities: file and stdout loggers, a no-op logger for tests, and a trait for optional delegated logging.
+PSR-3 logging utilities: file and stdout loggers, and a trait for optional delegated logging.
 
 ## Components
 
@@ -10,8 +10,9 @@ PSR-3 logging utilities: file and stdout loggers, a no-op logger for tests, and 
 |---|---|
 | `FileLogger` | Writes formatted lines to a file, or to PHP `error_log()` when no filename is set |
 | `StdoutLogger` | Writes formatted lines to standard output |
-| `NullLogger` | Discards all log messages (useful in tests) |
 | `LoggerTrait` | Adds `setLogger()` and PSR-3 level methods; logs only when a logger is attached |
+
+For a no-op logger (useful in tests), use `Psr\Log\NullLogger` from the `psr/log` package this library already depends on.
 
 All loggers implement `Psr\Log\LoggerInterface`.
 
@@ -51,7 +52,7 @@ $logger->warning('Disk space low');
 ### Null logger
 
 ```php
-use SugiPHP\Logger\NullLogger;
+use Psr\Log\NullLogger;
 
 $logger = new NullLogger(); // accepts calls, writes nothing
 ```

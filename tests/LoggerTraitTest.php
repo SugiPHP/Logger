@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace SugiPHP\Logger\Tests;
 
-use SugiPHP\Logger\{FullLoggerInterface, LoggerTrait, NullLogger, StdoutLogger};
+use SugiPHP\Logger\{FullLoggerInterface, LoggerTrait, StdoutLogger};
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Stringable;
 
 #[CoversClass(LoggerTrait::class)]
-#[CoversClass(NullLogger::class)]
 #[CoversClass(StdoutLogger::class)]
 class LoggerTraitTest extends TestCase
 {
