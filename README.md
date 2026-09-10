@@ -1,125 +1,102 @@
-# Logger (v2.x)
+# SugiPHP\Logger
 
-SugiPHP Logger is a simple file logger. It is [PSR-3](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-3-logger-interface.md) compliant.
+**Version 3.0**
 
-## Installation
+PSR-3 logging utilities: file and stdout loggers, a no-op logger for tests, and a trait for optional delegated logging.
 
-```bash
-composer require sugiphp/logger:2.*@dev
-```
+## Components
+
+| Class | Description |
+|---|---|
+| `FileLogger` | Writes formatted lines to a file, or to PHP `error_log()` when no filename is set |
+| `StdoutLogger` | Writes formatted lines to standard output |
+| `NullLogger` | Discards all log messages (useful in tests) |
+| `LoggerTrait` | Adds `setLogger()` and PSR-3 level methods; logs only when a logger is attached |
+
+All loggers implement `Psr\Log\LoggerInterface`.
 
 ## Usage
 
-```php
-<?php
-
-use SugiPHP\Logger\Logger;
-
-$logger = new Logger();
-$logger->debug("hello world");
-$logger->info("context will be saved as JSON string", array("foo" => "bar"));
-$logger->error("it happens");
-?>
-```
-
-The output will be:
-```
-[2015-05-27 14:55:52] [debug] hello world
-[2015-05-27 14:55:52] [info] context will be saved as JSON string {"foo":"bar"}
-[2015-05-27 14:55:52] [error] it happens
-```
-
-Note that the example above will use standard error log (`error_log()`function) to write messages, since `filename` setting is not present.
-
-## Specify file to write to
-
-You can specify where to log files with `filename` setting or with `setFileName(string filename)` method. Here are 2 examples:
+### File logger
 
 ```php
-<?php
-// Using date in the filename
-$logger = new Logger(
-    "filename" => "/path/to/logs/".date("Y-m-d").".log"
-);
-// writes messages to the memory. It will be cleared after the script is over.
-$logger->setFileName("php://memory");
-// back to default error_log
-$logger->setFileName();
-?>
+use SugiPHP\Logger\FileLogger;
+
+$logger = new FileLogger([
+    'filename' => '/var/log/app.log',
+    'level' => 'info',
+    'format' => '[{datetime}] [{level}] {message} {context}',
+    'dateFormat' => 'Y-m-d H:i:s',
+]);
+
+$logger->info('User logged in', ['userId' => 42]);
+$logger->error('Payment failed for order {orderId}', ['orderId' => 99]);
 ```
 
-## Log Level Threshold
+If `filename` is empty, messages go to PHP `error_log()`. If the file cannot be opened or written, the logger falls back to `error_log()`.
 
-You can omit writing messages with log level below the threshold log level using `setLevel(string $level)` or by `level` options on construction. The default threshold level is `debug` meaning that every messages are logged.
-If you set threshold level for example to `notice` no message with level `info` and `debug` will be logged.
-
-### Available Log Levels
-
-``` php
-<?php
-use Psr\Log\LogLevel;
-
-// from highest to lowest priority
-LogLevel::EMERGENCY = 'emergency'; // system is unusable
-LogLevel::ALERT = 'alert';         // action must be taken immediately
-LogLevel::CRITICAL = 'critical' ;  // critical conditions
-LogLevel::ERROR = 'error';         // error conditions
-LogLevel::WARNING = 'warning';     // warning conditions
-LogLevel::NOTICE = 'notice';       // normal but significant condition
-LogLevel::INFO = 'info';           // informational messages
-LogLevel::DEBUG = 'debug';         // debug-level messages
-?>
-```
-
-
-### Log Format
-
-The `logFormat` option on instance creation and `setFormat(string $format)` method gives you ability to define what each log record will look like. It can contain parameters and static test. The format you set will be parsed for variables wrapped in curly braces like `{message}`, `{level}` and will replace them with appropriate values as follows:
-
-| Parameter  | Description                       |
-| ---------  | --------------------------------- |
-| {datetime} | date/time in `dateFormat` format  |
-| {level}    | PSR-3 log level                   |
-| {LEVEL}    | log level in uppercase            |
-| {message}  | text message                      |
-| {context}  | JSON-encoded context              |
-
-### Date Format
-
-The default date format is `Y-m-d H:i:s`. You can change it using `dateFormat` option and/or `setDateFormat(string $format)` method.
-
-### Line Endings
-
-By default the Logger will add `\n` after each record. If you want to override this, you can set it with `eol` or use `setEol(string $eol)` method.
-
-    "eol" => "\r\n"
-
-## Extended Example
-
-First example using all available options.
+### Stdout logger
 
 ```php
-<?php
+use SugiPHP\Logger\StdoutLogger;
 
-use SugiPHP\Logger\Logger;
+$logger = new StdoutLogger([
+    'level' => 'debug',
+    'format' => '[{level}] {message} {context}',
+]);
 
-$config = array(
-    "filename"   => "php://stdout",
-    "level"      => "info",
-    "logFormat"  => "{datetime} {LEVEL}: {message} {context}",
-    "dateFormat" => "m/d/y",
-    "eol"        => "|", // All messages will be saved on 1 line
-);
-$logger = new Logger($config);
-$logger->debug("hello world");
-$logger->info("context will be saved as JSON string", array("foo" => "bar"));
-$logger->error("it happens");
-?>
+$logger->warning('Disk space low');
 ```
 
-the output will:
+### Null logger
 
-```
-05/27/15 INFO: context will be saved as JSON string {"foo":"bar"}|05/27/15 ERROR: it happens|
+```php
+use SugiPHP\Logger\NullLogger;
+
+$logger = new NullLogger(); // accepts calls, writes nothing
 ```
 
+### Logger trait
+
+Use in a class that should log when a `LoggerInterface` is injected:
+
+```php
+use SugiPHP\Logger\LoggerTrait;
+use Psr\Log\LoggerInterface;
+
+class MyService
+{
+    use LoggerTrait;
+
+    public function run(): void
+    {
+        $this->info('Starting job');
+    }
+}
+
+$service = new MyService();
+$service->setLogger($logger);
+$service->run();
+```
+
+Without `setLogger()`, trait methods are silent.
+
+## Configuration
+
+Both `FileLogger` and `StdoutLogger` accept an optional config array:
+
+| Key | Default | Description |
+|---|---|---|
+| `filename` | `''` | Log file path (`FileLogger` only); empty uses `error_log()` |
+| `format` | see class | Line template (placeholders below) |
+| `level` | `debug` | Minimum level to record |
+| `dateFormat` | `Y-m-d H:i:s` | Used for `{datetime}` (`FileLogger` only) |
+| `interpolatePlaceholders` | `true` | Replace `{key}` in messages from context |
+| `removeInterpolatedContext` | `true` | Omit used keys from `{context}` JSON |
+
+**Format placeholders**
+
+- `FileLogger`: `{datetime}`, `{level}`, `{LEVEL}`, `{message}`, `{context}`
+- `StdoutLogger`: `{level}`, `{LEVEL}`, `{message}`, `{context}`
+
+Levels follow [PSR-3](https://www.php-fig.org/psr/psr-3/): `debug`, `info`, `notice`, `warning`, `error`, `critical`, `alert`, `emergency`.

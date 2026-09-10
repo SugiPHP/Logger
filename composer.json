@@ -1,7 +1,8 @@
 {
     "name": "sugiphp/logger",
+    "description": "PSR-3 compatible logger",
     "type": "library",
-    "keywords": ["file logger"],
+    "version": "3.0",
     "license": "MIT",
     "authors": [
         {
@@ -10,12 +11,22 @@
         }
     ],
     "require": {
-        "php": ">=5.3",
-        "psr/log": "~1.0"
+        "php": ">=8.4",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.0"
     },
     "autoload": {
         "psr-4": {
-            "SugiPHP\\Logger\\": ""
+            "SugiPHP\\Logger\\": "src/"
         }
-    }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SugiPHP\\Logger\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }
