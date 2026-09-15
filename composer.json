@@ -2,7 +2,6 @@
     "name": "sugiphp/logger",
     "description": "PSR-3 compatible logger",
     "type": "library",
-    "version": "3.0",
     "license": "MIT",
     "authors": [
         {
