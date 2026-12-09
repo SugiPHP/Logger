@@ -1,6 +1,6 @@
 # SugiPHP\Logger
 
-**Version 3.0**
+**Version 3**
 
 PSR-3 logging utilities: file and stdout loggers, and a trait for optional delegated logging.
 
