@@ -259,7 +259,7 @@ trait AbstractLoggerTrait
                 return $value->format($this->getDateFormat());
             }
             if (is_array($value)) {
-                $json = json_encode($value);
+                $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 return $json ?: '';
             }
             if (is_string($value)) {
@@ -313,7 +313,7 @@ trait AbstractLoggerTrait
             '{level}' => $level,
             '{LEVEL}' => strtoupper($level),
             '{message}' => (string) $message,
-            '{context}' => ($context) ? (json_encode($context) ?: '') : '',
+            '{context}' => ($context) ? (json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '') : '',
         ]);
 
         return $msg;

@@ -397,7 +397,7 @@ class StdoutLoggerTest extends TestCase
             'object' => (object)['key' => 'value']
         ];
 
-        $this->expectOutputString('[info] Complex context ' . json_encode($context) . PHP_EOL);
+        $this->expectOutputString('[info] Complex context ' . json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL);
 
         $this->logger->log(LogLevel::INFO, 'Complex context', $context);
     }
@@ -419,7 +419,7 @@ class StdoutLoggerTest extends TestCase
             ]
         ];
 
-        $this->expectOutputString('[info] Nested context ' . json_encode($context) . PHP_EOL);
+        $this->expectOutputString('[info] Nested context ' . json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL);
 
         $this->logger->log(LogLevel::INFO, 'Nested context', $context);
     }
